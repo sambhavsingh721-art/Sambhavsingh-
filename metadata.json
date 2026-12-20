@@ -1,0 +1,6 @@
+{
+  "name": "EduLift Verse",
+  "description": "AI-powered learning platform for Class 6–12 students across CBSE, ICSE, and State Boards with question bank, PYQs, smart exam timer, live classes, AI doubt solver, analytics, and teacher/admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

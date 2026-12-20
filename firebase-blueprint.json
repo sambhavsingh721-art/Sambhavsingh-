@@ -1,0 +1,359 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private student/teacher/admin profile and study progress record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "description": "Verified email address" },
+        "photoUrl": { "type": "string", "description": "Optional profile picture URL" },
+        "gradeClass": { "type": "integer", "description": "Class 6 to 12" },
+        "board": { "type": "string", "enum": ["CBSE", "ICSE", "State Board"] },
+        "subjects": { "type": "array", "description": "Selected subjects (max 12)" },
+        "dailyGoalMinutes": { "type": "integer" },
+        "studiedMinutesToday": { "type": "integer" },
+        "totalStudyHours": { "type": "number" },
+        "streakDays": { "type": "integer" },
+        "completedChapters": { "type": "integer" },
+        "totalChapters": { "type": "integer" },
+        "xpPoints": { "type": "integer" },
+        "weeklyChallengeDone": { "type": "integer" },
+        "weeklyChallengeTarget": { "type": "integer" },
+        "weeklyRewardClaimed": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "email", "gradeClass", "board", "role", "createdAt", "updatedAt"]
+    },
+    "UserBookmark": {
+      "title": "Question Bookmark",
+      "description": "Per-user bookmarked question reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "questionId", "createdAt"]
+    },
+    "QuestionAttempt": {
+      "title": "Question Attempt History",
+      "description": "Per-user attempt count, accuracy, and wrong-answer flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "attemptedCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "lastWrong": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "questionId", "attemptedCount", "correctCount", "lastWrong", "updatedAt"]
+    },
+    "TestResult": {
+      "title": "Test Result",
+      "description": "Immutable per-user mock test attempt result.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "paperTitle": { "type": "string" },
+        "subject": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "attempted": { "type": "integer" },
+        "correct": { "type": "integer" },
+        "wrong": { "type": "integer" },
+        "markedForReview": { "type": "integer" },
+        "scorePercent": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "mode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "paperTitle", "subject", "totalQuestions", "attempted", "correct", "wrong", "markedForReview", "scorePercent", "timeTakenSeconds", "mode", "createdAt"]
+    },
+    "VideoProgress": {
+      "title": "Video Lecture Progress",
+      "description": "Per-user watched percentage and notes state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lectureId": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "notesDownloaded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lectureId", "progressPercent", "notesDownloaded", "updatedAt"]
+    },
+    "NotePref": {
+      "title": "Study Note Preference",
+      "description": "Per-user bookmark and offline PDF flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "noteId": { "type": "string" },
+        "bookmarked": { "type": "boolean" },
+        "downloaded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "noteId", "bookmarked", "downloaded", "updatedAt"]
+    },
+    "ClassUserState": {
+      "title": "Live Class User State",
+      "description": "Per-user attendance, reminder, and class notes download flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "classId": { "type": "string" },
+        "attended": { "type": "boolean" },
+        "reminderSet": { "type": "boolean" },
+        "notesDownloaded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "classId", "attended", "reminderSet", "notesDownloaded", "updatedAt"]
+    },
+    "Question": {
+      "title": "Official Question",
+      "description": "Curriculum question bank entry (admin/teacher write, signed-in read).",
+      "type": "object",
+      "properties": {
+        "prompt": { "type": "string" },
+        "questionType": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "gradeClass": { "type": "integer" },
+        "board": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+        "optionsCsv": { "type": "string" },
+        "correctAnswer": { "type": "string" },
+        "explanation": { "type": "string" },
+        "hint": { "type": "string" },
+        "marks": { "type": "integer" },
+        "yearTag": { "type": "string" },
+        "pyq": { "type": "boolean" },
+        "repeated": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prompt", "questionType", "subject", "chapter", "gradeClass", "board", "difficulty", "correctAnswer", "explanation", "hint", "marks", "pyq", "repeated", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "Study Material",
+      "description": "Sample papers, PYQ papers, notes, formula sheets, and mind maps.",
+      "type": "object",
+      "properties": {
+        "materialKind": { "type": "string", "enum": ["PAPER", "NOTE"] },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "gradeClass": { "type": "integer" },
+        "board": { "type": "string" },
+        "year": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "totalMarks": { "type": "integer" },
+        "patternLabel": { "type": "string" },
+        "markingScheme": { "type": "string" },
+        "answerKeySummary": { "type": "string" },
+        "pyqPaper": { "type": "boolean" },
+        "noteType": { "type": "string" },
+        "summary": { "type": "string" },
+        "contentBody": { "type": "string" },
+        "storageUrl": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["materialKind", "title", "subject", "gradeClass", "board", "createdBy", "createdAt", "updatedAt"]
+    },
+    "VideoLecture": {
+      "title": "Video Lecture",
+      "description": "Chapter-wise and short revision video lecture metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "gradeClass": { "type": "integer" },
+        "durationLabel": { "type": "string" },
+        "shortRevision": { "type": "boolean" },
+        "teacherName": { "type": "string" },
+        "keyTakeaways": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "chapter", "gradeClass", "durationLabel", "shortRevision", "teacherName", "keyTakeaways", "createdAt", "updatedAt"]
+    },
+    "LiveClass": {
+      "title": "Live Class",
+      "description": "Live, upcoming, or recorded online class schedule.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "gradeClass": { "type": "integer" },
+        "scheduleTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["LIVE", "UPCOMING", "RECORDED"] },
+        "attendees": { "type": "integer" },
+        "notesSummary": { "type": "string" },
+        "meetingLink": { "type": "string" },
+        "recordingLink": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "teacherName", "subject", "chapter", "gradeClass", "scheduleTime", "status", "attendees", "notesSummary", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClassMessage": {
+      "title": "Live Class Message or Doubt",
+      "description": "Real-time chat messages and student doubt queue items.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "message": { "type": "string" },
+        "doubt": { "type": "boolean" },
+        "answered": { "type": "boolean" },
+        "answerText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "userId", "senderName", "senderRole", "message", "doubt", "answered", "answerText", "createdAt", "updatedAt"]
+    },
+    "ManagedUser": {
+      "title": "Managed Roster Entry",
+      "description": "Admin/teacher managed student and teacher directory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER"] },
+        "gradeOrDept": { "type": "string" },
+        "board": { "type": "string" },
+        "accuracyPercent": { "type": "integer" },
+        "xpPoints": { "type": "integer" },
+        "status": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "gradeOrDept", "board", "accuracyPercent", "xpPoints", "status", "createdBy", "createdAt"]
+    },
+    "RoleAssignment": {
+      "title": "Role Assignment",
+      "description": "Trusted admin or teacher role lookup record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "assignedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assignedAt"]
+    },
+    "FounderProfile": {
+      "title": "Founder Profile",
+      "description": "Editable co-founder profile card displayed in Founder Corner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "designation": { "type": "string" },
+        "instagramHandle": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "designation", "instagramHandle", "instagramUrl", "bio", "displayOrder", "updatedBy", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Official Announcement",
+      "description": "Official EduLift Verse updates, educational notices, and feature announcements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["ANNOUNCEMENT", "UPDATE", "FEATURE"] },
+        "authorName": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "authorName", "createdBy", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "Community Post",
+      "description": "Student community discussion, chapter doubt, tip, achievement, or challenge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "category": { "type": "string", "enum": ["DISCUSSION", "CHAPTER", "DOUBT", "TIP", "ACHIEVEMENT", "CHALLENGE"] },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "reportedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "authorRole", "category", "subject", "chapter", "title", "body", "reportedCount", "createdAt", "updatedAt"]
+    },
+    "CommunityReport": {
+      "title": "Community Post Report",
+      "description": "Moderation report filed by a signed-in user for admin/teacher review.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "postTitle": { "type": "string" },
+        "reporterUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "postTitle", "reporterUid", "reason", "status", "createdAt"]
+    },
+    "DailyQuizEntry": {
+      "title": "Daily Quiz Leaderboard Entry",
+      "description": "Daily quiz score submitted by a signed-in student (keyed by dateKey_uid).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "scorePercent": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "dateKey", "score", "totalQuestions", "scorePercent", "timeTakenSeconds", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Owner-only user profile and study progress" },
+    "/users/{userId}/bookmarks/{questionId}": { "schema": { "$ref": "#/entities/UserBookmark" }, "description": "Owner-only bookmarked questions" },
+    "/users/{userId}/attempts/{questionId}": { "schema": { "$ref": "#/entities/QuestionAttempt" }, "description": "Owner-only attempt history" },
+    "/users/{userId}/testResults/{resultId}": { "schema": { "$ref": "#/entities/TestResult" }, "description": "Owner-only immutable mock test results" },
+    "/users/{userId}/videoProgress/{lectureId}": { "schema": { "$ref": "#/entities/VideoProgress" }, "description": "Owner-only video progress" },
+    "/users/{userId}/notePrefs/{noteId}": { "schema": { "$ref": "#/entities/NotePref" }, "description": "Owner-only note bookmark/download flags" },
+    "/users/{userId}/classState/{classId}": { "schema": { "$ref": "#/entities/ClassUserState" }, "description": "Owner-only live class attendance/reminders" },
+    "/questions/{questionId}": { "schema": { "$ref": "#/entities/Question" }, "description": "Official question bank" },
+    "/studyMaterials/{materialId}": { "schema": { "$ref": "#/entities/StudyMaterial" }, "description": "Sample papers, PYQs, notes, and PDFs" },
+    "/videoLectures/{lectureId}": { "schema": { "$ref": "#/entities/VideoLecture" }, "description": "Structured video lecture metadata" },
+    "/liveClasses/{classId}": { "schema": { "$ref": "#/entities/LiveClass" }, "description": "Live classroom schedule" },
+    "/liveClasses/{classId}/messages/{messageId}": { "schema": { "$ref": "#/entities/ClassMessage" }, "description": "Live classroom chat and doubt queue" },
+    "/managedUsers/{entryId}": { "schema": { "$ref": "#/entities/ManagedUser" }, "description": "Admin/teacher managed roster" },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/RoleAssignment" }, "description": "Trusted admin UID registry" },
+    "/teachers/{userId}": { "schema": { "$ref": "#/entities/RoleAssignment" }, "description": "Trusted teacher UID registry" },
+    "/founders/{founderId}": { "schema": { "$ref": "#/entities/FounderProfile" }, "description": "Editable co-founder profiles" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Official EduLift Verse announcements" },
+    "/communityPosts/{postId}": { "schema": { "$ref": "#/entities/CommunityPost" }, "description": "Student community discussion forum" },
+    "/communityReports/{reportId}": { "schema": { "$ref": "#/entities/CommunityReport" }, "description": "Moderation reports queue" },
+    "/dailyQuizEntries/{entryId}": { "schema": { "$ref": "#/entities/DailyQuizEntry" }, "description": "Daily quiz leaderboard entries" }
+  }
+}

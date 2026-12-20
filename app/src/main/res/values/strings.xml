@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">EduLift Verse</string>
+    <string name="app_tagline">Learn Today. Lead Tomorrow.</string>
+    <string name="ai_firebase_notice">Powered by Gemini AI via Firebase AI Logic &amp; App Check. Ask doubts via text or photo in English or Hindi.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_classes">Classes</string>
+    <string name="nav_ai">AI Tutor</string>
+    <string name="nav_more">More</string>
+    <string name="continue_learning">Continue Learning</string>
+    <string name="ask_ai_placeholder">Ask any doubt in English or Hindi…</string>
+    <string name="attach_image">Attach Question Image</string>
+</resources>
